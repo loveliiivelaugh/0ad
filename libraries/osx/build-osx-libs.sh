@@ -191,6 +191,10 @@ then
   tar -xf $LIB_ARCHIVE
   pushd $LIB_DIRECTORY
 
+  # Newer Apple SDKs declare fdopen in stdio.h, so the legacy zlib fallback
+  # macro breaks compilation unless we disable it on macOS.
+  perl -0pi -e 's/#      ifndef fdopen\n#        define fdopen\(fd,mode\) NULL \/\* No fdopen\(\) \*\/\n#      endif/#      if !defined(__APPLE__) && !defined(fdopen)\n#        define fdopen(fd,mode) NULL \/\* No fdopen() *\/\n#      endif/' zutil.h
+
   # patch zlib's configure script to use our CFLAGS and LDFLAGS
   (patch -Np0 -i ../../patches/zlib_flags.diff \
     && CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" \
@@ -306,9 +310,9 @@ popd > /dev/null
 echo -e "Building libxml2..."
 
 LIB_VERSION="${XML2_VERSION}"
-LIB_ARCHIVE="$LIB_VERSION.tar.gz"
+LIB_ARCHIVE="$LIB_VERSION.tar.xz"
 LIB_DIRECTORY="$LIB_VERSION"
-LIB_URL="ftp://xmlsoft.org/libxml2/"
+LIB_URL="https://download.gnome.org/sources/libxml2/2.9/"
 
 mkdir -p libxml2
 pushd libxml2 > /dev/null
@@ -368,14 +372,18 @@ then
   # We don't want SDL2 to pull in system iconv, force it to detect ours with flags.
   # Don't use X11 - we don't need it and Mountain Lion removed it
   (./configure CPPFLAGS="-I${ICONV_DIR}/include" \
-      CFLAGS="$CFLAGS" \
+      CFLAGS="$CFLAGS -Wno-error=declaration-after-statement" \
       CXXFLAGS="$CXXFLAGS" \
+      OBJCFLAGS="$OBJCFLAGS -Wno-error=declaration-after-statement" \
+      OBJCXXFLAGS="$OBJCXXFLAGS -Wno-error=declaration-after-statement" \
       LDFLAGS="$LDFLAGS -L${ICONV_DIR}/lib" \
       --prefix="$INSTALL_DIR" \
+      --disable-hidapi \
       --disable-video-x11 \
       --without-x \
       --enable-video-cocoa \
       --enable-shared=no \
+    && perl -0pi -e 's/-Werror=declaration-after-statement/-Wno-error=declaration-after-statement/g' Makefile \
     && make $JOBS && make install) || die "SDL2 build failed"
 
   popd
@@ -392,7 +400,7 @@ echo -e "Building Boost..."
 LIB_VERSION="${BOOST_VERSION}"
 LIB_ARCHIVE="$LIB_VERSION.tar.bz2"
 LIB_DIRECTORY="$LIB_VERSION"
-LIB_URL="https://boostorg.jfrog.io/artifactory/main/release/1.76.0/source/"
+LIB_URL="https://archives.boost.io/release/1.76.0/source/"
 
 mkdir -p boost
 pushd boost > /dev/null
@@ -415,9 +423,7 @@ then
           toolset=clang \
           cxxflags="$CXXFLAGS" \
           linkflags="$LDFLAGS" ${JOBS} \
-          -d2 \
           --layout=system \
-          --debug-configuration \
           link=static \
           threading=multi \
           variant=release install \
@@ -425,6 +431,48 @@ then
 
   popd
   echo "$LIB_VERSION" > .already-built
+else
+  already_built
+fi
+popd > /dev/null
+
+# --------------------------------------------------------------
+# wxWidgets' bundled libpng is not compatible with modern macOS SDKs, so
+# ensure our local libpng is available before configuring wxWidgets.
+echo -e "Preparing libpng for wxWidgets..."
+
+PNG_DIR="$(pwd)/libpng"
+
+mkdir -p libpng
+pushd libpng > /dev/null
+
+if [[ "$force_rebuild" = "true" ]] || [[ ! -e .already-built ]] || [[ "$(<.already-built)" != "$PNG_VERSION" ]]
+then
+  INSTALL_DIR="$(pwd)"
+
+  rm -f .already-built
+  LIB_VERSION="${PNG_VERSION}"
+  LIB_ARCHIVE="$LIB_VERSION.tar.gz"
+  LIB_DIRECTORY="$LIB_VERSION"
+  LIB_URL="http://download.sourceforge.net/libpng/"
+  download_lib $LIB_URL $LIB_ARCHIVE
+
+  rm -rf $LIB_DIRECTORY bin include lib share
+  tar -xf $LIB_ARCHIVE
+  pushd $LIB_DIRECTORY
+
+  # Modern Apple SDKs no longer ship fp.h, so force libpng down the math.h path.
+  perl -0pi -e 's/\|\| defined\(TARGET_OS_MAC\)//g' pngpriv.h
+
+  (./configure CFLAGS="$CFLAGS" CPPFLAGS="-I$ZLIB_DIR/include" \
+      LDFLAGS="$LDFLAGS -L$ZLIB_DIR/lib" \
+      --prefix=$INSTALL_DIR \
+      --enable-shared=no \
+    && make ${JOBS} && make install) || die "libpng prebuild failed"
+
+  popd
+  cp -f lib/pkgconfig/* $PC_PATH
+  echo "$PNG_VERSION" > .already-built
 else
   already_built
 fi
@@ -464,7 +512,8 @@ then
     --with-libiconv-prefix=${ICONV_DIR}
     --enable-universal-binary=${ARCH}
     --with-expat=builtin
-    --with-libpng=builtin
+    --with-libpng=sys
+    --with-zlib=sys
     --without-libtiff
     --without-sdl
     --without-x
@@ -479,10 +528,10 @@ then
   if [[ $MIN_OSX_VERSION && ${MIN_OSX_VERSION-_} ]]; then
     CONF_OPTS="$CONF_OPTS --with-macosx-version-min=$MIN_OSX_VERSION"
   fi
-  (../configure CFLAGS="$ARCHLESS_CFLAGS" \
+  (../configure CFLAGS="$ARCHLESS_CFLAGS -Wno-error=implicit-function-declaration" \
       CXXFLAGS="$ARCHLESS_CXXFLAGS" \
-      CPPFLAGS="-D__ASSERT_MACROS_DEFINE_VERSIONS_WITHOUT_UNDERSCORES=1" \
-      LDFLAGS="$ARCHLESS_LDFLAGS" $CONF_OPTS \
+      CPPFLAGS="-D__ASSERT_MACROS_DEFINE_VERSIONS_WITHOUT_UNDERSCORES=1 -I${ZLIB_DIR}/include -I${PNG_DIR}/include" \
+      LDFLAGS="$ARCHLESS_LDFLAGS -L${ZLIB_DIR}/lib -L${PNG_DIR}/lib" $CONF_OPTS \
     && make ${JOBS} && make install) || die "wxWidgets build failed"
   popd
   popd
@@ -513,6 +562,9 @@ then
   rm -rf $LIB_DIRECTORY bin include lib share
   tar -xf $LIB_ARCHIVE
   pushd $LIB_DIRECTORY
+
+  # Modern Apple SDKs no longer ship fp.h, so force libpng down the math.h path.
+  perl -0pi -e 's/\|\| defined\(TARGET_OS_MAC\)//g' pngpriv.h
 
   # libpng has no flags for zlib but the 10.12 version is too old, so link our own.
   (./configure CFLAGS="$CFLAGS" CPPFLAGS=" -I $ZLIB_DIR/include "\
@@ -624,6 +676,9 @@ then
   rm -rf $LIB_DIRECTORY include lib share
   tar -xf $LIB_ARCHIVE
   pushd $LIB_DIRECTORY
+
+  # Modern Apple linkers reject this legacy flag.
+  perl -0pi -e 's/ ?-force_cpusubtype_ALL//g' configure
 
   (./configure CFLAGS="$CFLAGS" \
       LDFLAGS="$LDFLAGS" \
@@ -758,6 +813,9 @@ then
 
   # Patch GNUTLS for a linking issue with isdigit
   # Patch by Ross Nicholson: https://gitlab.com/gnutls/gnutls/-/issues/1033#note_379529145
+  # Modern Clang rejects this old K&R-style definition on macOS.
+  perl -0pi -e 's/int osstatus_error\(status\)/int osstatus_error(OSStatus status)/' lib/system/certs.c
+
   (patch -Np1 -i ../../patches/03-undo-libtasn1-cisdigit.patch \
     && ./configure CFLAGS="$CFLAGS" \
           CXXFLAGS="$CXXFLAGS" \
@@ -964,7 +1022,7 @@ echo -e "Building libsodium..."
 LIB_VERSION="${SODIUM_VERSION}"
 LIB_ARCHIVE="$SODIUM_VERSION.tar.gz"
 LIB_DIRECTORY="$LIB_VERSION"
-LIB_URL="https://download.libsodium.org/libsodium/releases/"
+LIB_URL="https://download.libsodium.org/libsodium/releases/old/"
 
 mkdir -p libsodium
 pushd libsodium > /dev/null

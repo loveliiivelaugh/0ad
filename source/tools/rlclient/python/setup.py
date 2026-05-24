@@ -10,4 +10,9 @@ setup(name='zero_ad',
       install_requires=[],
       license='MIT',
       packages=['zero_ad'],
+      entry_points={
+          'console_scripts': [
+              'zero-ad-agent=zero_ad.cli:main',
+          ],
+      },
       zip_safe=False)

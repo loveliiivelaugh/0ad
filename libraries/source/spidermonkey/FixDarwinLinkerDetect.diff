@@ -1,0 +1,38 @@
+From 1e7f2c63a21f9d5c0e0b6f4df6fce6f2a4b6d0cb Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sun, 24 May 2026 10:45:00 -0500
+Subject: [PATCH] Fix Darwin linker detection on modern Apple toolchains
+
+---
+ build/moz.configure/toolchain.configure | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/build/moz.configure/toolchain.configure b/build/moz.configure/toolchain.configure
+index 3885bcdfbf76..55fca4e4556b 100644
+--- a/build/moz.configure/toolchain.configure
++++ b/build/moz.configure/toolchain.configure
+@@ -2107,7 +2107,10 @@ def select_linker(
+         die("Unsupported linker " + linker)
+ 
+     # Check the kind of linker
+-    version_check = ["-Wl,--version"]
++    if target.kernel == "Darwin":
++        version_check = ["-Wl,-v"]
++    else:
++        version_check = ["-Wl,--version"]
+     cmd_base = c_compiler.wrapper + [c_compiler.compiler] + c_compiler.flags
+ 
+     def try_linker(linker):
+@@ -2130,6 +2133,10 @@ def select_linker(
+         env["LC_ALL"] = "C"
+         retcode, stdout, stderr = get_cmd_output(*cmd, env=env)
+         if retcode == 1 and "Logging ld64 options" in stderr:
++            kind = "ld64"
++
++        elif target.kernel == "Darwin" and retcode == 1 and "PROJECT:ld-" in stderr:
++            # Modern Apple ld prints version details for -v, then fails later because the probe doesn't link a program.
+             kind = "ld64"
+ 
+         elif retcode != 0:
+-- 
+2.39.3

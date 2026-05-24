@@ -1,0 +1,24 @@
+From 7ce27425de69f35d151b8ad17b0fba7596a7214c Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sun, 24 May 2026 10:55:00 -0500
+Subject: [PATCH] Fix ExclusiveData move constructor for modern Clang
+
+---
+ js/src/threading/ExclusiveData.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/js/src/threading/ExclusiveData.h b/js/src/threading/ExclusiveData.h
+index 2c4cc1dd0f0f..c91a3158c0cf 100644
+--- a/js/src/threading/ExclusiveData.h
++++ b/js/src/threading/ExclusiveData.h
+@@ -110,7 +110,7 @@ class ExclusiveData {
+       : lock_(id), value_(std::forward<Args>(args)...) {}
+ 
+   ExclusiveData(ExclusiveData&& rhs)
+-      : lock_(std::move(rhs.lock)), value_(std::move(rhs.value_)) {
++      : lock_(std::move(rhs.lock_)), value_(std::move(rhs.value_)) {
+     MOZ_ASSERT(&rhs != this, "self-move disallowed!");
+   }
+ 
+-- 
+2.39.3
