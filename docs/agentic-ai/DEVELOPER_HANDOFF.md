@@ -61,15 +61,15 @@ on keeping deterministic low-level control separate from model-planned strategy.
 ### 1. Activate the Python Environment
 
 ```bash
-cd /Users/michael/Projects/0ad
+cd ~/Projects/0ad
 source source/tools/rlclient/python/.venv/bin/activate
-export PYTHONPATH=/Users/michael/Projects/0ad/source/tools/rlclient/python
+export PYTHONPATH=~/Projects/0ad/source/tools/rlclient/python
 ```
 
 ### 2. Start the Game Headless with RL Enabled
 
 ```bash
-/Users/michael/Projects/0ad/binaries/system/pyrogenesis \
+~/Projects/0ad/binaries/system/pyrogenesis \
   -mod=public \
   -autostart=scenarios/arcadia \
   -autostart-player=1 \
@@ -109,9 +109,9 @@ export ZERO_AD_OMLX_API_KEY="..."
 Focused suite:
 
 ```bash
-cd /Users/michael/Projects/0ad
+cd ~/Projects/0ad
 source source/tools/rlclient/python/.venv/bin/activate
-export PYTHONPATH=/Users/michael/Projects/0ad/source/tools/rlclient/python
+export PYTHONPATH=~/Projects/0ad/source/tools/rlclient/python
 pytest source/tools/rlclient/python/tests/test_cli.py -q
 ```
 
