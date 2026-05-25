@@ -11,6 +11,14 @@ with open(path.join(scriptdir, '..', 'samples', 'arcadia.json'), 'r') as f:
 with open(path.join(scriptdir, 'fastactions.js'), 'r') as f:
     fastactions = f.read()
 
+
+def step_until(condition, state, max_steps=400):
+    for _ in range(max_steps):
+        if condition(state):
+            return state
+        state = game.step()
+    raise AssertionError(f"Condition was not met within {max_steps} steps")
+
 def test_return_object():
     state = game.reset(config)
     result = game.evaluate('({"hello": "world"})')
@@ -40,7 +48,6 @@ def test_fastactions():
     step_count = 0
     new_house = lambda _=None: state.units(owner=1, type=house_tpl)[0]
     initial_health = new_house().health(ratio=True)
-    while new_house().health(ratio=True) == initial_health:
-        state = game.step()
+    state = step_until(lambda current_state: current_state.units(owner=1, type=house_tpl)[0].health(ratio=True) > initial_health, state)
 
     assert new_house().health(ratio=True) >= 1.0

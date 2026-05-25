@@ -1,6 +1,7 @@
 import argparse
 import json
 import math
+import os
 import socket
 import time
 from collections import Counter
@@ -10,7 +11,23 @@ from urllib.parse import urlparse
 from . import actions
 from .brain import BotBrain, BrainConfig
 from .environment import ZeroAD
+from .supervisor import (
+    ApiDirectiveSupervisor,
+    HeuristicPacketSupervisor,
+    NullSupervisor,
+    OpenCodeDirectiveSupervisor,
+    ValidatingSupervisor,
+)
 from .world_state import observe_world, overview_from_world
+
+DEFAULT_OMLX_BASE_URL = os.environ.get(
+    "ZERO_AD_OMLX_BASE_URL",
+    "http://127.0.0.1:8000/v1",
+)
+DEFAULT_OMLX_CHAT_URL = os.environ.get(
+    "ZERO_AD_OMLX_CHAT_URL",
+    f"{DEFAULT_OMLX_BASE_URL.rstrip('/')}/chat/completions",
+)
 
 
 def parse_args():
@@ -290,6 +307,7 @@ def parse_args():
         default=4,
         help="Minimum combat-unit count before the bot auto-attacks.",
     )
+    add_supervisor_args(live_bot_turn_parser)
     live_bot_loop_parser = subparsers.add_parser(
         "live-bot-loop",
         help="Run several simple bot turns in sequence against the live match.",
@@ -340,6 +358,23 @@ def parse_args():
         action="store_true",
         help="Stop early if a turn produces no actions.",
     )
+    live_bot_loop_parser.add_argument(
+        "--supervisor-every",
+        type=int,
+        default=1,
+        help="Only run the configured supervisor every N turns. Deterministic execution still runs every turn.",
+    )
+    live_bot_loop_parser.add_argument(
+        "--idle-advance-steps",
+        type=int,
+        default=0,
+        help="After a turn with no actions, advance the simulation this many extra empty steps.",
+    )
+    live_bot_loop_parser.add_argument(
+        "--log-jsonl",
+        help="Optional path to append one JSON log record per bot turn.",
+    )
+    add_supervisor_args(live_bot_loop_parser)
 
     subparsers.add_parser("sample-scenario", help="Print the built-in sample Arcadia scenario path.")
 
@@ -396,6 +431,74 @@ def add_action_subparsers(parser):
 
     chat_parser = action_subparsers.add_parser("chat", help="Send an AI chat message.")
     chat_parser.add_argument("--message", required=True, help="Chat message.")
+
+
+def add_supervisor_args(parser):
+    parser.add_argument(
+        "--supervisor",
+        choices=["none", "heuristic", "opencode", "api", "omlx"],
+        default="none",
+        help="High-level strategy supervisor to use above the deterministic brain.",
+    )
+    parser.add_argument(
+        "--supervisor-model",
+        default="openai/gpt-5.4-mini-fast",
+        help="Model to use when the selected supervisor needs a frontier model.",
+    )
+    parser.add_argument(
+        "--supervisor-api-url",
+        default=os.environ.get("ZERO_AD_SUPERVISOR_API_URL", "http://127.0.0.1:11434/api/generate"),
+        help="API endpoint to use when --supervisor=api.",
+    )
+    parser.add_argument(
+        "--supervisor-api-format",
+        choices=["auto", "openai", "ollama-chat", "ollama-generate"],
+        default=os.environ.get("ZERO_AD_SUPERVISOR_API_FORMAT", "auto"),
+        help="Protocol to use when --supervisor=api.",
+    )
+    parser.add_argument(
+        "--supervisor-api-token",
+        default=os.environ.get("ZERO_AD_SUPERVISOR_API_TOKEN"),
+        help="Optional bearer token for --supervisor=api.",
+    )
+    parser.add_argument(
+        "--supervisor-omlx-url",
+        default=os.environ.get("ZERO_AD_OMLX_CHAT_URL", DEFAULT_OMLX_CHAT_URL),
+        help="OpenAI-compatible oMLX chat-completions endpoint to use when --supervisor=omlx.",
+    )
+    parser.add_argument(
+        "--supervisor-omlx-token",
+        default=os.environ.get("ZERO_AD_OMLX_API_KEY"),
+        help="Optional API key for --supervisor=omlx. Falls back to --supervisor-api-token if omitted.",
+    )
+
+
+def create_supervisor(args):
+    if args.supervisor == "none":
+        return NullSupervisor()
+    if args.supervisor == "heuristic":
+        return ValidatingSupervisor(HeuristicPacketSupervisor())
+    if args.supervisor == "opencode":
+        return ValidatingSupervisor(OpenCodeDirectiveSupervisor(model=args.supervisor_model))
+    if args.supervisor == "api":
+        return ValidatingSupervisor(
+            ApiDirectiveSupervisor(
+                url=args.supervisor_api_url,
+                model=args.supervisor_model,
+                api_format=args.supervisor_api_format,
+                token=args.supervisor_api_token,
+            )
+        )
+    if args.supervisor == "omlx":
+        return ValidatingSupervisor(
+            ApiDirectiveSupervisor(
+                url=getattr(args, "supervisor_omlx_url", None) or DEFAULT_OMLX_CHAT_URL,
+                model=args.supervisor_model,
+                api_format="openai",
+                token=getattr(args, "supervisor_omlx_token", None) or args.supervisor_api_token,
+            )
+        )
+    raise SystemExit(f"Unsupported supervisor: {args.supervisor}")
 
 
 def load_scenario(path_str):
@@ -798,6 +901,7 @@ def run_live_bot_turn(
     train_template,
     desired_combat,
     attack_threshold,
+    supervisor=None,
 ):
     state = fetch_live_state(game)
     brain = BotBrain(
@@ -809,6 +913,7 @@ def run_live_bot_turn(
             desired_combat=desired_combat,
             attack_threshold=attack_threshold,
         ),
+        supervisor=supervisor,
     )
     decision = brain.plan(state)
 
@@ -820,6 +925,7 @@ def run_live_bot_turn(
             "overview": decision.overview,
             "control": decision.control,
             "plannerPacket": decision.planner_packet,
+            "supervisor": decision.supervisor,
             "reason": decision.reason,
             "summary": state_summary(state, player_id),
         }
@@ -832,6 +938,7 @@ def run_live_bot_turn(
         "overview": decision.overview,
         "control": decision.control,
         "plannerPacket": decision.planner_packet,
+        "supervisor": decision.supervisor,
         "summary": state_summary(result_state, player_id),
     }
 
@@ -847,9 +954,15 @@ def run_live_bot_loop(
     attack_threshold,
     stop_when_enemy_gone=False,
     stop_when_idle=False,
+    supervisor=None,
+    supervisor_every=1,
+    idle_advance_steps=0,
+    log_jsonl=None,
 ):
     turn_results = []
     final_state = None
+    supervisor_every = max(1, supervisor_every)
+    idle_advance_steps = max(0, idle_advance_steps)
     brain = BotBrain(
         player_id,
         config=BrainConfig(
@@ -859,19 +972,35 @@ def run_live_bot_loop(
             desired_combat=desired_combat,
             attack_threshold=attack_threshold,
         ),
+        supervisor=supervisor,
     )
+    configured_supervisor = supervisor or NullSupervisor()
+    log_path = Path(log_jsonl).expanduser() if log_jsonl else None
+    if log_path is not None:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
 
     for turn_index in range(1, turns + 1):
         state = fetch_live_state(game)
+        supervisor_reviewed = configured_supervisor.name != "none" and ((turn_index - 1) % supervisor_every == 0)
+        brain.supervisor = configured_supervisor if supervisor_reviewed else NullSupervisor()
         decision = brain.plan(state)
+        supervisor_result = dict(decision.supervisor)
+        if configured_supervisor.name != "none":
+            supervisor_result["configuredName"] = configured_supervisor.name
+            supervisor_result["reviewed"] = supervisor_reviewed
+            if not supervisor_reviewed:
+                supervisor_result["name"] = configured_supervisor.name
+                supervisor_result["skippedReason"] = f"cadence:{supervisor_every}"
 
         if decision.actions:
             final_state = game.step(decision.actions)
         else:
             final_state = state
+            for _ in range(idle_advance_steps):
+                final_state = game.step([])
 
         enemy_units_remaining = len(select_enemy_units(final_state, player_id))
-        turn_results.append({
+        turn_result = {
             "turn": turn_index,
             "decisionCount": len(decision.decisions),
             "decisions": decision.decisions,
@@ -879,15 +1008,24 @@ def run_live_bot_loop(
             "memory": decision.memory,
             "control": decision.control,
             "plannerPacket": decision.planner_packet,
+            "supervisor": supervisor_result,
+            "idleAdvanceStepsApplied": idle_advance_steps if not decision.actions else 0,
             "enemyUnitsRemaining": enemy_units_remaining,
             "summary": state_summary(final_state, player_id),
-        })
+        }
+        turn_results.append(turn_result)
+        if log_path is not None:
+            with log_path.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(turn_result, sort_keys=True))
+                handle.write("\n")
 
         if stop_when_enemy_gone and enemy_units_remaining == 0:
             return {
                 "completedTurns": turn_index,
                 "stoppedReason": "enemy-gone",
                 "turns": turn_results,
+                "supervisorEvery": supervisor_every,
+                "logPath": str(log_path) if log_path is not None else None,
                 "finalOverview": live_overview(final_state, player_id),
             }
         if stop_when_idle and not decision.actions:
@@ -895,6 +1033,8 @@ def run_live_bot_loop(
                 "completedTurns": turn_index,
                 "stoppedReason": "idle-turn",
                 "turns": turn_results,
+                "supervisorEvery": supervisor_every,
+                "logPath": str(log_path) if log_path is not None else None,
                 "finalOverview": live_overview(final_state, player_id),
             }
 
@@ -902,6 +1042,8 @@ def run_live_bot_loop(
         "completedTurns": turns,
         "stoppedReason": "max-turns",
         "turns": turn_results,
+        "supervisorEvery": supervisor_every,
+        "logPath": str(log_path) if log_path is not None else None,
         "finalOverview": live_overview(final_state, player_id) if final_state is not None else None,
     }
 
@@ -1073,6 +1215,7 @@ def main():
         return
 
     if args.command == "live-bot-turn":
+        supervisor = create_supervisor(args)
         print_json(
             run_live_bot_turn(
                 game,
@@ -1082,12 +1225,14 @@ def main():
                 train_template=args.train_template,
                 desired_combat=args.desired_combat,
                 attack_threshold=args.attack_threshold,
+                supervisor=supervisor,
             ),
             pretty=args.pretty,
         )
         return
 
     if args.command == "live-bot-loop":
+        supervisor = create_supervisor(args)
         print_json(
             run_live_bot_loop(
                 game,
@@ -1100,6 +1245,10 @@ def main():
                 attack_threshold=args.attack_threshold,
                 stop_when_enemy_gone=args.stop_when_enemy_gone,
                 stop_when_idle=args.stop_when_idle,
+                supervisor=supervisor,
+                supervisor_every=args.supervisor_every,
+                idle_advance_steps=args.idle_advance_steps,
+                log_jsonl=args.log_jsonl,
             ),
             pretty=args.pretty,
         )

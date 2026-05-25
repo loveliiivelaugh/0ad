@@ -37,6 +37,15 @@ class AttackIntent:
 
 
 @dataclass
+class AttackCommitmentState:
+    target_id: int | None = None
+    target_template: str | None = None
+    last_distance: float | None = None
+    stalled_turns: int = 0
+    status: str = "idle"
+
+
+@dataclass
 class GoalState:
     active_goal: str = "stabilize the economy, grow the army, and pressure the enemy"
     current_mode: str = "opening"
@@ -61,13 +70,27 @@ class BrainMemory:
     turn_index: int = 0
     last_mode: str = "opening"
     last_attack_target_id: int | None = None
+    last_attack_turn: int | None = None
+    last_attack_unit_ids: list[int] = field(default_factory=list)
+    last_defend_target_id: int | None = None
+    last_defend_turn: int | None = None
+    last_defend_unit_ids: list[int] = field(default_factory=list)
     last_gather_target_id: int | None = None
+    last_gather_turn: int | None = None
+    last_gather_unit_ids: list[int] = field(default_factory=list)
     last_train_template: str | None = None
+    last_construct_template: str | None = None
+    last_construct_position: list[float] | None = None
+    last_construct_turn: int | None = None
+    last_construct_unit_ids: list[int] = field(default_factory=list)
+    pending_builds: list[dict] = field(default_factory=list)
     recent_decisions: list[dict] = field(default_factory=list)
     recent_failures: list[str] = field(default_factory=list)
     squads: list[SquadAssignment] = field(default_factory=list)
     attack_intent: AttackIntent = field(default_factory=AttackIntent)
+    attack_commitment: AttackCommitmentState = field(default_factory=AttackCommitmentState)
     planner_notes: list[str] = field(default_factory=list)
+    last_supervisor_directive: dict | None = None
 
     def remember_decisions(self, decisions: list[dict], limit: int = 12):
         self.recent_decisions.extend(decisions)

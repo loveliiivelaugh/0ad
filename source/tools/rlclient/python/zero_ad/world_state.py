@@ -50,6 +50,40 @@ def is_structure(unit):
     return "structures/" in unit.type()
 
 
+def infer_player_civ(entities):
+    for entity in entities:
+        template = entity.type()
+        parts = template.split("/")
+        if len(parts) >= 3 and parts[0] in {"units", "structures"}:
+            return parts[1]
+    return None
+
+
+def house_template_for_civ(civ):
+    if not civ:
+        return None
+    return f"structures/{civ}/house"
+
+
+def storehouse_template_for_civ(civ):
+    if not civ:
+        return None
+    return f"structures/{civ}/storehouse"
+
+
+def barracks_template_for_civ(civ):
+    if not civ:
+        return None
+    return f"structures/{civ}/barracks"
+
+
+def matches_template_or_foundation(entity, template):
+    if not template:
+        return False
+    entity_template = entity.type()
+    return entity_template == template or entity_template == f"foundation|{template}"
+
+
 def resource_type_matches(entity, resource):
     template = entity.type()
     resource_patterns = {
@@ -71,6 +105,8 @@ def entity_summary(entity):
         summary["position"] = entity["position"]
     if "hitpoints" in entity:
         summary["hitpoints"] = entity["hitpoints"]
+    if "maxHitpoints" in entity:
+        summary["maxHitpoints"] = entity["maxHitpoints"]
     if "unitAIState" in entity:
         summary["unitAIState"] = entity["unitAIState"]
     if "unitAIOrderData" in entity:
@@ -98,6 +134,13 @@ class WorldFacts:
     enemy_workers: list
     enemy_combat_units: list
     civic_centres: list
+    houses: list
+    storehouses: list
+    barracks: list
+    player_civ: str | None
+    house_template: str | None
+    storehouse_template: str | None
+    barracks_template: str | None
     resource_nodes: dict
 
 
@@ -131,6 +174,14 @@ def observe_world(state, player_id):
     enemy_workers = [unit for unit in enemy_units if is_worker(unit)]
     enemy_combat_units = [unit for unit in enemy_units if is_combat_unit(unit)]
     civic_centres = state.units(owner=player_id, type="civil_centre")
+    player_civ = infer_player_civ(civic_centres or own_units or own_structures)
+    house_template = house_template_for_civ(player_civ)
+    storehouse_template = storehouse_template_for_civ(player_civ)
+    barracks_template = barracks_template_for_civ(player_civ)
+    owned_entities = state.units(owner=player_id)
+    houses = [unit for unit in owned_entities if matches_template_or_foundation(unit, house_template)]
+    storehouses = [unit for unit in owned_entities if matches_template_or_foundation(unit, storehouse_template)]
+    barracks = [unit for unit in owned_entities if matches_template_or_foundation(unit, barracks_template)]
     resource_nodes = {
         "tree": [unit for unit in state.units(owner=0) if resource_type_matches(unit, "tree")],
         "fruit": [unit for unit in state.units(owner=0) if resource_type_matches(unit, "fruit")],
@@ -154,6 +205,13 @@ def observe_world(state, player_id):
         enemy_workers=enemy_workers,
         enemy_combat_units=enemy_combat_units,
         civic_centres=civic_centres,
+        houses=houses,
+        storehouses=storehouses,
+        barracks=barracks,
+        player_civ=player_civ,
+        house_template=house_template,
+        storehouse_template=storehouse_template,
+        barracks_template=barracks_template,
         resource_nodes=resource_nodes,
     )
 
@@ -177,6 +235,9 @@ def overview_from_world(world):
             "idleCombatUnits": len(world.idle_combat_units),
             "structures": len(world.own_structures),
             "civicCentres": len(world.civic_centres),
+            "houses": len(world.houses),
+            "storehouses": len(world.storehouses),
+            "barracks": len(world.barracks),
         },
         "resources": {
             "treeNodes": len(world.resource_nodes["tree"]),

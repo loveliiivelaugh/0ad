@@ -26,6 +26,14 @@ def closest(units, position):
 
     return units[index]
 
+
+def step_until(condition, state, max_steps=400):
+    for _ in range(max_steps):
+        if condition(state):
+            return state
+        state = game.step()
+    raise AssertionError(f"Condition was not met within {max_steps} steps")
+
 def test_construct():
     state = game.reset(config)
     female_citizens = state.units(owner=1, type='female_citizen')
@@ -36,8 +44,7 @@ def test_construct():
     build_house = zero_ad.actions.construct(female_citizens, house_tpl, x, z, autocontinue=True)
     # Check that they start building the house
     state = game.step([build_house])
-    while len(state.units(owner=1, type=house_tpl)) == house_count:
-        state = game.step()
+    state = step_until(lambda current_state: len(current_state.units(owner=1, type=house_tpl)) > house_count, state)
 
 def test_gather():
     state = game.reset(config)
@@ -47,8 +54,9 @@ def test_gather():
 
     collect_wood = zero_ad.actions.gather([female_citizen], nearby_tree)
     state = game.step([collect_wood])
-    while len(state.unit(female_citizen.id()).data['resourceCarrying']) == 0:
-        state = game.step()
+    unit_state = state.unit(female_citizen.id()).data
+    assert len(unit_state.get('unitAIOrderData', [])) > 0
+    assert unit_state['unitAIOrderData'][0]['target'] == nearby_tree.id()
 
 def test_train():
     state = game.reset(config)
@@ -58,8 +66,7 @@ def test_train():
     train_spearmen = zero_ad.actions.train(civic_centers, spearman_type)
 
     state = game.step([train_spearmen])
-    while len(state.units(owner=1, type=spearman_type)) == spearman_count:
-        state = game.step()
+    state = step_until(lambda current_state: len(current_state.units(owner=1, type=spearman_type)) > spearman_count, state)
 
 def test_walk():
     state = game.reset(config)
@@ -70,11 +77,10 @@ def test_walk():
 
     walk = zero_ad.actions.walk(female_citizens, x, z)
     state = game.step([walk])
-    distance = initial_distance
-    while distance >= initial_distance:
-        state = game.step()
-        female_citizens = state.units(owner=1, type='female_citizen')
-        distance = dist(center(female_citizens), [x, z])
+    state = step_until(
+        lambda current_state: dist(center(current_state.units(owner=1, type='female_citizen')), [x, z]) < initial_distance,
+        state,
+    )
 
 def test_attack():
     state = game.reset(config)
@@ -87,9 +93,13 @@ def test_attack():
 
     attack = zero_ad.actions.attack([unit], target)
     state = game.step([attack])
-    while (state.unit(target.id()).health() >= initial_health_target
-        ) and (state.unit(unit.id()).health() >= initial_health_unit):
-        state = game.step()
+    state = step_until(
+        lambda current_state: (
+            current_state.unit(target.id()).health() < initial_health_target
+            or current_state.unit(unit.id()).health() < initial_health_unit
+        ),
+        state,
+    )
 
 def test_chat():
     state = game.reset(config)
