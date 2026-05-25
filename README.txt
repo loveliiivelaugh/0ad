@@ -1,3 +1,23 @@
+ Local Project Additions
+=========================
+
+This checkout now includes an active local workstream focused on:
+
+- restoring and running the game natively on modern macOS
+- extending the existing RL/game control seams for agentic AI development
+- building a deterministic RTS bot plus frontier-model supervision layer
+
+This work has been picked up locally and substantial new project-specific work
+has been added on top of the upstream 0 A.D. source tree.
+
+Start here for the new local documentation:
+
+- `docs/agentic-ai/README.md`
+- `docs/agentic-ai/CHECKPOINT_REPORT.md`
+- `docs/agentic-ai/PROJECT_REPORT.md`
+- `docs/agentic-ai/DEVELOPER_HANDOFF.md`
+
+
  0 A.D. Introductory Information
 =================================
 

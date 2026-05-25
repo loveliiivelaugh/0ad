@@ -53,6 +53,8 @@ source/ps/tests/stub_impl_hack.cpp
 *.pyc
 *.pyo
 __pycache__/
+source/tools/rlclient/python/.venv/
+.pytest_cache/
 
 # Build files (libs)
 *.o

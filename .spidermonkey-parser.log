@@ -1,0 +1,269 @@
+js/src/frontend/Parser.o
+/usr/bin/clang++ -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -std=gnu++17 --target=arm64-apple-darwin -o Parser.o -c  -fvisibility=hidden -fvisibility-inlines-hidden -fstack-protector-strong -ftrivial-auto-var-init=pattern -DDEBUG=1 -DWASM_SUPPORTS_HUGE_MEMORY -DJS_CACHEIR_SPEW -DJS_STRUCTURED_SPEW -DEXPORT_JS_API -DMOZ_HAS_MOZGLUE -I/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend -I/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/js/src/frontend -I/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/js/src -I/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src -I/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include -I/Users/michael/Projects/0ad/libraries/osx/zlib/include -DMOZILLA_CLIENT -include /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/js/src/js-confdefs.h -Qunused-arguments -Qunused-arguments -Wall -Wbitfield-enum-conversion -Wdeprecated-this-capture -Wempty-body -Wformat-type-confusion -Wignored-qualifiers -Wpointer-arith -Wshadow-field-in-constructor-modified -Wshadow-uncaptured-local -Wsign-compare -Wtype-limits -Wno-error=tautological-type-limit-compare -Wunreachable-code -Wunreachable-code-return -Wno-invalid-offsetof -Wclass-varargs -Wempty-init-stmt -Wfloat-overflow-conversion -Wfloat-zero-conversion -Wloop-analysis -Wno-range-loop-analysis -Wc++2a-compat -Wcomma -Wenum-compare-conditional -Wimplicit-fallthrough -Wstring-conversion -Wno-inline-new-delete -Wno-error=deprecated-declarations -Wno-error=array-bounds -Wno-error=backend-plugin -Wno-error=free-nonheap-object -Wno-error=return-std-move -Wno-error=atomic-alignment -Wno-error=deprecated-copy -Wno-error=unused-but-set-variable -Wformat -Wformat-security -Wno-gnu-zero-variadic-macro-arguments -Wno-psabi -Wno-unknown-warning-option -fno-sized-deallocation -fno-aligned-new -fno-common -stdlib=libc++ -fPIC -fno-rtti -ffunction-sections -fdata-sections -fno-exceptions -fno-math-errno -pthread -pipe -g -fno-omit-frame-pointer -funwind-tables -fno-strict-aliasing -Werror=format -Wno-shadow  -MD -MP -MF .deps/Parser.o.pp   /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:607:42: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  607 |   constexpr auto map(F f) -> Result<std::result_of_t<F(V)>, E> {
+      |                                          ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:702:47: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  702 |   auto orElse(F f) -> Result<V, typename std::result_of_t<F(E)>::err_type> {
+      |                                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:608:35: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  608 |     using RetResult = Result<std::result_of_t<F(V)>, E>;
+      |                                   ^
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:608:35: note: in instantiation of template type alias 'result_of_t' requested here
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:641:38: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  641 |     using RetResult = Result<V, std::result_of_t<F(E)>>;
+      |                                      ^
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:641:38: note: in instantiation of template type alias 'result_of_t' requested here
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:607:42: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  607 |   constexpr auto map(F f) -> Result<std::result_of_t<F(V)>, E> {
+      |                                          ^
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:607:42: note: in instantiation of template type alias 'result_of_t' requested here
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:271:15: note: in instantiation of template class 'mozilla::Result<mozilla::Ok, JS::Error>' requested here
+  271 | static_assert(sizeof(Result<>) == sizeof(uintptr_t),
+      |               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:702:47: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  702 |   auto orElse(F f) -> Result<V, typename std::result_of_t<F(E)>::err_type> {
+      |                                               ^
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:702:47: note: in instantiation of template type alias 'result_of_t' requested here
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:271:15: note: in instantiation of template class 'mozilla::Result<mozilla::Ok, JS::Error>' requested here
+  271 | static_assert(sizeof(Result<>) == sizeof(uintptr_t),
+      |               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:607:42: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  607 |   constexpr auto map(F f) -> Result<std::result_of_t<F(V)>, E> {
+      |                                          ^
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:607:42: note: in instantiation of template type alias 'result_of_t' requested here
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:274:15: note: in instantiation of template class 'mozilla::Result<int *, JS::Error>' requested here
+  274 | static_assert(sizeof(Result<int*, Error>) == sizeof(uintptr_t),
+      |               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:702:47: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  702 |   auto orElse(F f) -> Result<V, typename std::result_of_t<F(E)>::err_type> {
+      |                                               ^
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:702:47: note: in instantiation of template type alias 'result_of_t' requested here
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:274:15: note: in instantiation of template class 'mozilla::Result<int *, JS::Error>' requested here
+  274 | static_assert(sizeof(Result<int*, Error>) == sizeof(uintptr_t),
+      |               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:607:42: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  607 |   constexpr auto map(F f) -> Result<std::result_of_t<F(V)>, E> {
+      |                                          ^
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:607:42: note: in instantiation of template type alias 'result_of_t' requested here
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/vm/Xdr.h:247:13: note: in instantiation of template class 'mozilla::Result<mozilla::Ok, JS::TranscodeResult>' requested here
+  247 |   XDRResult align32() {
+      |             ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:702:47: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  702 |   auto orElse(F f) -> Result<V, typename std::result_of_t<F(E)>::err_type> {
+      |                                               ^
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:702:47: note: in instantiation of template type alias 'result_of_t' requested here
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/vm/Xdr.h:247:13: note: in instantiation of template class 'mozilla::Result<mozilla::Ok, JS::TranscodeResult>' requested here
+  247 |   XDRResult align32() {
+      |             ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:607:42: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  607 |   constexpr auto map(F f) -> Result<std::result_of_t<F(V)>, E> {
+      |                                          ^
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:607:42: note: in instantiation of template type alias 'result_of_t' requested here
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/ParseContext-inl.h:69:15: note: in instantiation of template class 'mozilla::Result<mozilla::Ok, js::frontend::ParseContext::BreakStatementError>' requested here
+   69 | ParseContext::checkBreakStatement(TaggedParserAtomIndex label) {
+      |               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:702:47: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  702 |   auto orElse(F f) -> Result<V, typename std::result_of_t<F(E)>::err_type> {
+      |                                               ^
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:702:47: note: in instantiation of template type alias 'result_of_t' requested here
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/ParseContext-inl.h:69:15: note: in instantiation of template class 'mozilla::Result<mozilla::Ok, js::frontend::ParseContext::BreakStatementError>' requested here
+   69 | ParseContext::checkBreakStatement(TaggedParserAtomIndex label) {
+      |               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:607:42: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  607 |   constexpr auto map(F f) -> Result<std::result_of_t<F(V)>, E> {
+      |                                          ^
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:607:42: note: in instantiation of template type alias 'result_of_t' requested here
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/ParseContext-inl.h:97:15: note: in instantiation of template class 'mozilla::Result<mozilla::Ok, js::frontend::ParseContext::ContinueStatementError>' requested here
+   97 | ParseContext::checkContinueStatement(TaggedParserAtomIndex label) {
+      |               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.cpp:20:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/Parser.h:176:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/jspubtd.h:17:
+In file included from /Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/js/Result.h:121:
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:702:47: warning: 'result_of_t' is deprecated [-Wdeprecated-declarations]
+  702 |   auto orElse(F f) -> Result<V, typename std::result_of_t<F(E)>::err_type> {
+      |                                               ^
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/build-debug/dist/include/mozilla/Result.h:702:47: note: in instantiation of template type alias 'result_of_t' requested here
+/Users/michael/Projects/0ad/libraries/source/spidermonkey/mozjs-91.13.1/js/src/frontend/ParseContext-inl.h:97:15: note: in instantiation of template class 'mozilla::Result<mozilla::Ok, js::frontend::ParseContext::ContinueStatementError>' requested here
+   97 | ParseContext::checkContinueStatement(TaggedParserAtomIndex label) {
+      |               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/result_of.h:37:19: note: 'result_of_t' has been explicitly marked deprecated here
+   37 | using result_of_t _LIBCPP_DEPRECATED_IN_CXX17 = typename result_of<_Tp>::type;
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:737:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  737 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:710:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  710 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+14 warnings generated.

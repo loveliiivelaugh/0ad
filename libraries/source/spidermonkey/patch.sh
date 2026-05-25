@@ -56,3 +56,9 @@ fi
 
 # fixed in SM102
 patch -p1 < ../FixClang16Build.diff
+
+# Modern Apple ld doesn't respond to the historical --version probe used here.
+patch -p1 < ../FixDarwinLinkerDetect.diff
+
+# Modern Clang correctly rejects taking the move source from the member function.
+patch -p1 < ../FixExclusiveDataMove.diff

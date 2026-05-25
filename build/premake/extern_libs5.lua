@@ -302,7 +302,7 @@ extern_lib_defs = {
 			if os.istarget("windows") then
 				add_default_include_paths("fmt")
 			elseif os.istarget("macosx") then
-				pkgconfig.add_includes("fmt")
+				add_default_include_paths("fmt")
 			end
 
 			-- With Linux & BSD, we assume that fmt is installed in a standard location.
@@ -331,8 +331,10 @@ extern_lib_defs = {
 					no_delayload = 1,
 				})
 			elseif os.istarget("macosx") then
-				-- See comment above as to why this is not also used on Linux or BSD.
-				pkgconfig.add_links("fmt")
+				add_default_lib_paths("fmt")
+				add_default_links({
+					unix_names = { "fmt" },
+				})
 			else
 				add_default_links({
 					unix_names = { "fmt" },
@@ -367,6 +369,9 @@ extern_lib_defs = {
 		compile_settings = function()
 			if os.istarget("windows") then
 				add_default_include_paths("gloox")
+			elseif os.istarget("macosx") then
+				add_default_include_paths("gloox")
+				add_default_include_paths("gnutls")
 			else
 				pkgconfig.add_includes("gloox")
 			end
@@ -377,6 +382,14 @@ extern_lib_defs = {
 				add_default_links({
 					win_names  = { "gloox-1.0" },
 					no_delayload = 1,
+				})
+			elseif os.istarget("macosx") then
+				add_default_lib_paths("gloox")
+				add_default_lib_paths("gnutls")
+				add_default_lib_paths("nettle")
+				add_default_lib_paths("gmp")
+				add_default_links({
+					osx_names = { "gloox", "resolv", "gnutls", "nettle", "hogweed", "gmp" },
 				})
 			else
 				pkgconfig.add_links("gloox")
@@ -420,6 +433,8 @@ extern_lib_defs = {
 		compile_settings = function()
 			if os.istarget("windows") then
 				add_default_include_paths("icu")
+			elseif os.istarget("macosx") then
+				add_default_include_paths("icu")
 			else
 				pkgconfig.add_includes("icu-i18n")
 			end
@@ -431,6 +446,12 @@ extern_lib_defs = {
 					win_names  = { "icuuc", "icuin" },
 					dbg_suffix = "",
 					no_delayload = 1,
+				})
+			elseif os.istarget("macosx") then
+				add_default_lib_paths("icu")
+				add_default_links({
+					osx_names = { "icui18n", "icuuc", "icudata" },
+					dbg_suffix = "",
 				})
 			else
 				pkgconfig.add_links("icu-i18n")
@@ -499,14 +520,14 @@ extern_lib_defs = {
 		compile_settings = function()
 			if os.istarget("windows") then
 				add_default_include_paths("libxml2")
+			elseif os.istarget("macosx") then
+				add_default_include_paths("libxml2")
+
+				-- libxml2 needs _REENTRANT or __MT__ for thread support;
+				-- OS X doesn't get either set by default, so do it manually
+				defines { "_REENTRANT" }
 			else
 				pkgconfig.add_includes("libxml-2.0")
-
-				if os.istarget("macosx") then
-					-- libxml2 needs _REENTRANT or __MT__ for thread support;
-					-- OS X doesn't get either set by default, so do it manually
-					defines { "_REENTRANT" }
-				end
 			end
 		end,
 		link_settings = function()
@@ -517,6 +538,12 @@ extern_lib_defs = {
 				filter "Release"
 					links { "libxml2" }
 				filter { }
+			elseif os.istarget("macosx") then
+				add_default_lib_paths("libxml2")
+				add_default_lib_paths("zlib")
+				add_default_links({
+					osx_names = { "xml2", "z" },
+				})
 			else
 				pkgconfig.add_links("libxml-2.0")
 			end
@@ -693,6 +720,8 @@ extern_lib_defs = {
 		compile_settings = function()
 			if os.istarget("windows") then
 				add_default_include_paths("vorbis")
+			elseif os.istarget("macosx") then
+				add_default_include_paths("vorbis")
 			else
 				pkgconfig.add_includes("ogg")
 				pkgconfig.add_includes("vorbisfile")
@@ -703,6 +732,12 @@ extern_lib_defs = {
 				add_default_lib_paths("vorbis")
 				add_default_links({
 					win_names  = { "libvorbisfile" },
+				})
+			elseif os.istarget("macosx") then
+				add_default_lib_paths("vorbis")
+				add_default_lib_paths("libogg")
+				add_default_links({
+					osx_names = { "vorbisfile", "vorbis", "ogg" },
 				})
 			elseif os.getversion().description == "OpenBSD" then
 				-- TODO: We need to force linking with these as currently

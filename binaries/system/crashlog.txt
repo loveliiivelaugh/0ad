@@ -1,0 +1,13 @@
+﻿Function call failed: return value was -1 (Function failed (no details available))
+Location: file_system.cpp:169 (CreateDirectories)
+
+Call stack:
+
+(error while dumping stack: Function not supported)
+errno = 1 (?)
+OS error = ?
+
+
+
+====================================
+

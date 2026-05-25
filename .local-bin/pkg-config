@@ -1,0 +1,154 @@
+#!/usr/bin/python3
+
+import os
+import re
+import sys
+from pathlib import Path
+
+
+def split_paths(value):
+    if not value:
+        return []
+    return [part for part in value.split(":") if part]
+
+
+def discover_pc_dirs():
+    search = []
+    search.extend(split_paths(os.environ.get("PKG_CONFIG_PATH")))
+    search.extend(split_paths(os.environ.get("PKG_CONFIG_LIBDIR")))
+    return [Path(entry) for entry in search]
+
+
+def parse_pc_file(path):
+    variables = {}
+    fields = {}
+    var_re = re.compile(r"\$\{([^}]+)\}")
+
+    def expand(value):
+        prev = None
+        current = value
+        while current != prev:
+            prev = current
+            current = var_re.sub(lambda m: variables.get(m.group(1), ""), current)
+        return current
+
+    for raw_line in path.read_text().splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if ":" in line and ("=" not in line or line.index(":") < line.index("=")):
+            key, value = line.split(":", 1)
+            fields[key.strip()] = expand(value.strip())
+        else:
+            key, value = line.split("=", 1)
+            variables[key.strip()] = expand(value.strip())
+
+    for key, value in list(fields.items()):
+        fields[key] = expand(value)
+    return fields
+
+
+def normalize_version(version):
+    return tuple(int(part) if part.isdigit() else part for part in re.split(r"[.-]", version))
+
+
+def version_satisfies(actual, operator, required):
+    if not operator:
+        return True
+    left = normalize_version(actual)
+    right = normalize_version(required)
+    if operator == "=":
+        return left == right
+    if operator == "!=":
+        return left != right
+    if operator == ">":
+        return left > right
+    if operator == ">=":
+        return left >= right
+    if operator == "<":
+        return left < right
+    if operator == "<=":
+        return left <= right
+    return False
+
+
+def parse_requirement(expr):
+    parts = expr.strip().split()
+    if len(parts) == 1:
+        return parts[0], None, None
+    if len(parts) >= 3:
+        return parts[0], parts[1], parts[2]
+    raise ValueError(f"Unsupported package expression: {expr}")
+
+
+def load_package(name):
+    for directory in discover_pc_dirs():
+        candidate = directory / f"{name}.pc"
+        if candidate.exists():
+            return parse_pc_file(candidate)
+    return None
+
+
+def emit_error(message, errors_to_stdout=False):
+    stream = sys.stdout if errors_to_stdout else sys.stderr
+    print(message, file=stream)
+
+
+def main(argv):
+    mode = None
+    errors_to_stdout = False
+    package_exprs = []
+
+    args = iter(argv[1:])
+    for arg in args:
+        if arg == "--version":
+            print("0.29.2")
+            return 0
+        if arg == "--cflags":
+            mode = "cflags"
+            continue
+        if arg == "--libs":
+            mode = "libs"
+            continue
+        if arg in ("--print-errors", "--short-errors"):
+            continue
+        if arg == "--static":
+            continue
+        if arg == "--errors-to-stdout":
+            errors_to_stdout = True
+            continue
+        if arg.startswith("-"):
+            emit_error(f"Unsupported pkg-config flag: {arg}", errors_to_stdout)
+            return 1
+        package_exprs.append(arg)
+
+    if not package_exprs:
+        emit_error("No package specified.", errors_to_stdout)
+        return 1
+
+    outputs = []
+    for expr in package_exprs:
+        name, operator, required_version = parse_requirement(expr)
+        package = load_package(name)
+        if not package:
+            emit_error(f"Package {name!r} was not found in pkg-config search path.", errors_to_stdout)
+            return 1
+        actual_version = package.get("Version", "")
+        if not version_satisfies(actual_version, operator, required_version):
+            emit_error(
+                f"Package requirement {expr!r} not satisfied by version {actual_version}.",
+                errors_to_stdout,
+            )
+            return 1
+        if mode == "cflags":
+            outputs.append(package.get("Cflags", ""))
+        elif mode == "libs":
+            outputs.append(package.get("Libs", ""))
+
+    if mode in ("cflags", "libs"):
+        print(" ".join(part for part in outputs if part).strip())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
